@@ -221,7 +221,7 @@ Measured, not estimated:
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately ([SECURITY.md](SECURITY.md)). Changes are tracked in [CHANGELOG.md](CHANGELOG.md), and planned work in the [roadmap](docs/ROADMAP.md).
+ See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately ([SECURITY.md](SECURITY.md)). Changes are tracked in [CHANGELOG.md](CHANGELOG.md), and planned work in the [roadmap](docs/ROADMAP.md).
 
 ## License
 
