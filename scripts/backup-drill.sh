@@ -4,7 +4,7 @@
 # Proves a backup can actually be restored, not just that one was taken. Never point this at production.
 set -euo pipefail
 
-SUPABASE="${SUPABASE:-npx --yes supabase@2.122.1}"
+SUPABASE="${SUPABASE:-npx --yes supabase@3.6.0}"
 DB="postgresql://postgres:postgres@127.0.0.1:54322/postgres"   # local stack; hard-coded on purpose
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -26,7 +26,7 @@ before="$(counts)"
 echo "$before"
 
 echo "2/5 Dumping and encrypting (age)"
-$SUPABASE db dump --local --data-only -f "$work/data.sql" >/dev/null
+$SUPABASE db dump --data-only -f "$work/data.sql" >/dev/null   # CLI 3.x: local is the default target
 tar czf "$work/backup.tgz" -C "$work" data.sql
 age-keygen -o "$work/drill-key.txt" 2>/dev/null
 age -r "$(age-keygen -y "$work/drill-key.txt")" -o "$work/backup.tgz.age" "$work/backup.tgz"

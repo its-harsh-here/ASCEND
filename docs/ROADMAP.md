@@ -16,7 +16,7 @@ Last updated: 2026-12-30. Every item links to a GitHub issue; the issue holds th
 | [#23](https://github.com/its-harsh-here/ASCEND/issues/23) | Sync | Clean up guest-import safety copies after the 30-day undo window |
 | [#18](https://github.com/its-harsh-here/ASCEND/issues/18) | Sync | A new device can offer onboarding before the account's other device has synced |
 | [#12](https://github.com/its-harsh-here/ASCEND/issues/12) | CI | Move GitHub Actions off the deprecated Node 20 runtime |
-| [#22](https://github.com/its-harsh-here/ASCEND/issues/22) | Tooling | Evaluate upgrading the pinned Supabase CLI (2.122.1 → 3.x) |
+| [#22](https://github.com/its-harsh-here/ASCEND/issues/22) | Tooling | ✅ Done: Supabase CLI 2.122.1 → 3.6.0 |
 | [#25](https://github.com/its-harsh-here/ASCEND/issues/25) | Ops | Weekly keep-alive so the free Supabase project never pauses |
 
 ## Next: before accounts go live

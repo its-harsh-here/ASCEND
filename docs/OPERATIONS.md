@@ -174,15 +174,15 @@ Free projects pause after 7 days without activity. `.github/workflows/keepalive.
 Everything runs against a local Supabase stack in Docker. These are the CLI's **well-known demo keys**, never production ones.
 
 ```bash
-npx supabase@2.122.1 start -x studio,imgproxy,logflare,vector,supavisor,realtime,storage-api,mailpit,postgres-meta
+npx supabase@3.6.0 start -x studio,imgproxy,logflare,vector,supavisor,realtime,storage-api,mailpit,postgres-meta
 ```
 
 ```bash
-npx supabase@2.122.1 test db
+npx supabase@3.6.0 test db
 ```
 
 ```bash
-eval "$(npx supabase@2.122.1 status -o env | sed 's/^/export SBX_/')"
+eval "$(npx supabase@3.6.0 status -o env | sed 's/^/export SBX_/')"
 SB_ANON_KEY="$SBX_ANON_KEY" SB_SERVICE_ROLE_KEY="$SBX_SERVICE_ROLE_KEY" npx playwright test -c playwright.accounts.config.ts
 ```
 
