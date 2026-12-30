@@ -70,7 +70,7 @@ export async function declineGuestImport(account: AscendDB): Promise<void> {
 export async function importGuestJournal(account: AscendDB, now: number = Date.now()): Promise<{ imported: number; snapshot: string }> {
   const g = await guestDb();
   if (!g) return { imported: 0, snapshot: '' };
-  const snapshot = `ascend-premerge-${now}`;
+  const snapshot = `${SNAPSHOT_PREFIX}${now}`;
   try {
     // 1. Safety copy of the account database, outside the sync middleware.
     const snap = new AscendDB(snapshot);
@@ -114,6 +114,23 @@ export async function importGuestJournal(account: AscendDB, now: number = Date.n
   } finally {
     g.close();
   }
+}
+
+const SNAPSHOT_PREFIX = 'ascend-premerge-';
+
+/**
+ * Delete guest-import safety copies whose 30-day undo window has passed (#23). Undo deletes its own
+ * copy; without this, a copy whose window simply expired would stay in IndexedDB forever.
+ * Returns the names deleted. Safe to call on every start: copies still inside the window are kept.
+ */
+export async function cleanupExpiredSnapshots(now: number = Date.now()): Promise<string[]> {
+  const names = (await Dexie.getDatabaseNames()).filter((n) => n.startsWith(SNAPSHOT_PREFIX));
+  const expired = names.filter((n) => {
+    const ts = Number(n.slice(SNAPSHOT_PREFIX.length));
+    return Number.isFinite(ts) && ts > 0 && now - ts >= UNDO_DAYS * 86_400_000;
+  });
+  for (const n of expired) await Dexie.delete(n).catch(() => undefined);
+  return expired;
 }
 
 export function canUndoImport(d: ImportDecision | null, now: number = Date.now()): d is Extract<ImportDecision, { kind: 'imported' }> {
