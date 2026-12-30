@@ -349,3 +349,25 @@ What does not change:
   - auth retry, backoff and jitter, debounce, upgrade/auth pauses
   - the guest import (union, account wins, XP dedupe, undo, 30-day window)
 - **Backup drill PASSED** on the local stack: 61 users, 61 profiles, 124 records and `sync_seq` identical after dump → age → wipe → restore.
+
+## Phase 4 results — public profiles (2026-12-30)
+
+Built behind `VITE_ENABLE_ACCOUNTS` in three PRs: #42 (database), #43 (Settings → Privacy) and this one (profile pages).
+
+- **Private by default.** Profiles are visible only to their owner until the owner picks *Everyone*. *Friends* behaves like private until Phase 6 adds friendships. Each stat is shared only if switched on.
+- **One read path.** `get_profile(username)` is the only way to read a profile.
+  - It returns `null` for both "missing" and "not visible", so visibility can't be used to probe usernames.
+  - It never returns email, and gives visitors none of the owner's settings.
+  - pgTAP checks for `email` at any depth in both the owner's and a visitor's view.
+- **Self-reported stats.** Profile stats come from the owner's synced journal and are labelled self-reported (`stats_verified: false`). Phase 5 will switch them to verified XP.
+- **Verifiable achievements (P4-02).**
+  - `VERIFIABLE_METRICS` marks the achievements Phase 5 can re-derive: quests, bosses, legendary, recurring, XP and level, focus, streaks.
+  - The ones resting on editable journal content stay self-reported: campaigns, skills, rewards, reviews, and on-time completions (due dates are editable).
+  - A test forces every new metric to be classified.
+- **Showcase.** At most 5 achievements, each checked by the server against the player's unlocked achievements. Phase 5 tightens this to verified unlocks.
+- **Deferred:** profile search (`discoverable`) arrives with Phase 6, where it's first useful. Profiles are readable by signed-in players only, not anonymous visitors.
+
+**Verification:**
+- pgTAP 131/131, including a 30-test visibility matrix.
+- Profile e2e 2/2: privacy round trip with what a second player receives; editing with live preview; visitor views under private and public settings, axe-clean.
+- The default and accounts suites stay green.

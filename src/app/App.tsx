@@ -37,6 +37,7 @@ const AchievementsPage = lazy(() => import('@/features/achievements/Achievements
 const AnalyticsPage = lazy(() => import('@/features/analytics/AnalyticsPage'));
 const ReviewsPage = lazy(() => import('@/features/reviews/ReviewsPage'));
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'));
+const ProfilePage = lazy(() => import('@/features/profile/ProfilePage'));
 const Onboarding = lazy(() => import('@/features/onboarding/Onboarding'));
 // Account screens load only when accounts are enabled in this build.
 const Gate = lazy(() => import('@/features/auth/Gate').then((m) => ({ default: m.Gate })));
@@ -232,6 +233,8 @@ function AppShell() {
                   <Route path="/reviews" element={<ReviewsPage />} />
                   <Route path="/archive" element={<ArchivePage />} />
                   <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/u/:username" element={<ProfilePage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </PageTransition>

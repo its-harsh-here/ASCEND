@@ -33,7 +33,7 @@ Accounts and sync stay off until all of these are done, in order:
 
 | Issue | Phase | Summary |
 |---|---|---|
-| [#26](https://github.com/its-harsh-here/ASCEND/issues/26) | 4 — Public profiles | Private-by-default profiles, showcase, privacy settings |
+| [#26](https://github.com/its-harsh-here/ASCEND/issues/26) | 4 — Public profiles | ✅ Done (behind the accounts flag): private-by-default profiles, showcase, privacy settings |
 | [#27](https://github.com/its-harsh-here/ASCEND/issues/27) | 5 — Verified XP and leaderboards | Server-computed XP with caps, ranked boards, anomaly flags |
 | [#28](https://github.com/its-harsh-here/ASCEND/issues/28) | 6 — Friends and social | Requests, blocks, notifications, friends board |
 | [#29](https://github.com/its-harsh-here/ASCEND/issues/29) | 7 — Guilds | Guilds with roles, challenges and anti-farming rules |

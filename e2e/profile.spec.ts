@@ -70,3 +70,60 @@ test('privacy settings: private by default, changes save, and other players see 
   expect(Object.keys(seen.stats as object)).toEqual(['quests']);
   expect(JSON.stringify(seen)).not.toMatch(/email|settings/i);
 });
+
+async function axeClean(page: Page, label: string) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForTimeout(300);
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations.map((v) => `${label} [${v.id}] ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
+}
+
+test('profile pages: edit with live preview; others see only what privacy allows', async ({ page, browser }) => {
+  const handle = `card_${run}`.slice(0, 20);
+  const owner = await account('Card Owner', handle);
+  const viewer = await account('Card Viewer', `cview_${run}`.slice(0, 20));
+  await signedInApp(page, owner.session);
+
+  // Complete a quest: unlocks "First Steps", which syncs to the server.
+  await page.getByTestId('quick-add-button').click();
+  await page.getByLabel('Quick add quest').fill(`Profile quest ${run}`);
+  await page.getByTestId('quick-add-save').click();
+  await page.goto('/#/today');
+  await page.getByRole('button', { name: `Complete Profile quest ${run}` }).click();
+  await expect.poll(async () => (await admin().from('synced_records').select('id').eq('user_id', owner.id).eq('tbl', 'achievements').eq('id', 'first-quest')).data?.length, { timeout: 20_000 }).toBe(1);
+
+  // Own profile, reached from the sidebar avatar.
+  await page.getByRole('link', { name: 'Your profile' }).click();
+  await expect(page.getByTestId('profile-name')).toHaveText('Card Owner');
+  await page.getByTestId('profile-edit').click();
+  await page.getByTestId('profile-bio-input').fill('Shipping one quest at a time.');
+  await page.getByLabel('Country').selectOption('IN');
+  await page.getByTestId('showcase-picker').getByRole('button', { name: /First Steps/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Edit profile' });
+  await expect(dialog.getByTestId('profile-bio')).toHaveText('Shipping one quest at a time.'); // live preview
+  await axeClean(page, 'edit-profile');
+  await page.getByTestId('profile-save').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('profile-bio')).toHaveText('Shipping one quest at a time.');
+  await expect(page.getByTestId('profile-showcase')).toContainText('First Steps');
+  await expect(page.getByTestId('profile-card')).toContainText('India');
+  await axeClean(page, 'own-profile');
+
+  // Another player, while the profile is still private: nothing to see.
+  const vpage = await (await browser.newContext()).newPage();
+  await signedInApp(vpage, viewer.session);
+  await vpage.goto(`/#/u/${handle}`);
+  await expect(vpage.getByTestId('profile-notice')).toContainText('private or doesn’t exist');
+
+  // Owner goes public and shares one stat: the visitor sees exactly that, labelled self-reported.
+  await owner.anon.rpc('update_profile', { patch: { profile_visibility: 'public', stat_visibility: ['quests'] } });
+  await vpage.reload();
+  await expect(vpage.getByTestId('profile-name')).toHaveText('Card Owner');
+  await expect(vpage.getByTestId('profile-bio')).toHaveText('Shipping one quest at a time.');
+  await expect(vpage.getByTestId('profile-showcase')).toContainText('First Steps');
+  await expect(vpage.getByTestId('profile-card')).toContainText('Quests completed');
+  await expect(vpage.getByTestId('profile-card')).not.toContainText('Focus time');
+  await expect(vpage.getByTestId('stats-self-reported')).toBeVisible();
+  await expect(vpage.getByTestId('profile-edit')).toHaveCount(0);
+  await axeClean(vpage, 'visitor-profile');
+});

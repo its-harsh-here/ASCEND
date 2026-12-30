@@ -17,6 +17,7 @@ import { cn, formatNumber } from '@/lib/utils';
 import { updateSettings } from '@/services/core';
 import { ACHIEVEMENTS } from '@/domain/achievements';
 import { SyncIndicator } from '@/features/sync/SyncIndicator';
+import { useSession } from '@/cloud/session';
 import { useUI } from '@/store/ui';
 import { NAV, NAV_GROUP_LABEL, type NavItem } from './nav';
 
@@ -111,6 +112,8 @@ export function Sidebar() {
   const setCollapsed = useUI((s) => s.setSidebarCollapsed);
   const settings = useSettings();
   const profile = useProfile();
+  // With an account and a claimed username, the avatar opens the profile (Phase 4); otherwise Settings.
+  const hasProfile = useSession((s) => s.status === 'signed-in' && !!s.profile?.username);
   return (
     <motion.aside
       animate={{ width: collapsed ? 76 : 252 }}
@@ -125,7 +128,7 @@ export function Sidebar() {
       </div>
       <div className="mt-3 border-t border-line px-3 pt-3">
         {settings && profile && (
-          <Link to="/settings" className={cn('flex items-center gap-3 rounded-[12px] p-2 transition-colors hover:bg-surface-2', collapsed && 'justify-center p-1')}>
+          <Link to={hasProfile ? '/profile' : '/settings'} aria-label={hasProfile ? 'Your profile' : undefined} className={cn('flex items-center gap-3 rounded-[12px] p-2 transition-colors hover:bg-surface-2', collapsed && 'justify-center p-1')}>
             <Avatar id={settings.avatarId} size={collapsed ? 36 : 40} glow={false} />
             {!collapsed && (
               <div className="min-w-0 flex-1">
