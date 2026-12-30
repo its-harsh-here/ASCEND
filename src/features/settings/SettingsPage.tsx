@@ -1,5 +1,5 @@
 import {
-  AlertTriangle, Bell, Brain, Cloud, Database, Download, FileJson, FileSpreadsheet, Gamepad2, HardDrive, KeyRound, LayoutDashboard, Loader2, Palette, RefreshCcw,
+  AlertTriangle, Bell, Brain, Cloud, Eye, Database, Download, FileJson, FileSpreadsheet, Gamepad2, HardDrive, KeyRound, LayoutDashboard, Loader2, Palette, RefreshCcw,
   ShieldCheck, Timer, Trash2, Upload, User, Zap,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -20,12 +20,13 @@ import { swatch } from '@/lib/colors';
 import { Row, Section } from './layout';
 import { AccountSection } from './AccountSection';
 import { SyncSection } from './SyncSection';
+import { PrivacySection } from './PrivacySection';
 import { accountsAvailable } from '@/cloud/config';
 import { ThemePicker } from './ThemePicker';
 
 const SECTIONS = [
   ...(accountsAvailable() ? [{ id: 'account', label: 'Account', icon: <KeyRound /> }] : []),
-  ...(isSyncedDb() ? [{ id: 'sync', label: 'Cloud sync', icon: <Cloud /> }] : []),
+  ...(isSyncedDb() ? [{ id: 'privacy', label: 'Privacy', icon: <Eye /> }, { id: 'sync', label: 'Cloud sync', icon: <Cloud /> }] : []),
   { id: 'profile', label: 'Profile', icon: <User /> },
   { id: 'appearance', label: 'Appearance', icon: <Palette /> },
   { id: 'schedule', label: 'Schedule', icon: <Timer /> },
@@ -55,6 +56,7 @@ export default function SettingsPage() {
         </nav>
         <div className="space-y-5">
           {accountsAvailable() && <AccountSection />}
+          {isSyncedDb() && <PrivacySection />}
           {isSyncedDb() && <SyncSection />}
           <Section id="profile" title="Profile">
             <Field label="Display name" htmlFor="s-name"><Input id="s-name" defaultValue={s.playerName} onBlur={(e) => set({ playerName: e.target.value.trim() || 'Adventurer' })} maxLength={80} /></Field>
