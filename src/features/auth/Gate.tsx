@@ -1,6 +1,7 @@
-import { AlertTriangle, CloudOff, HardDrive, Loader2, LogIn, RotateCcw, ShieldCheck, Trophy, UserRound } from 'lucide-react';
+import { AlertTriangle, CloudOff, HardDrive, RotateCcw, ShieldCheck, Trophy, UserRound } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import type { AuthCallbackError } from '@/cloud/callback';
 import { signInWithGoogle } from '@/cloud/session';
 import { useOnline } from '@/hooks/useOnline';
@@ -84,9 +85,7 @@ export function Gate({ error, onGuest }: { error?: AuthCallbackError | null; onG
 
           <div className="panel space-y-5 p-5">
             <div>
-              <Button variant="primary" size="lg" className="w-full" onClick={() => void google()} disabled={!online || busy} data-testid="gate-google">
-                {busy ? <Loader2 className="animate-spin" /> : <LogIn />} Continue with Google
-              </Button>
+              <GoogleSignInButton className="w-full" onClick={() => void google()} disabled={!online || busy} busy={busy} testId="gate-google" />
               <ul className="mt-3 space-y-1.5">
                 <Benefit icon={<UserRound />}>Your own account journal, username and profile</Benefit>
                 <Benefit icon={<Trophy />}>Leaderboards and sync across devices as they launch</Benefit>

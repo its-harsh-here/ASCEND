@@ -1,10 +1,11 @@
-import { AtSign, CloudOff, Loader2, LogIn, LogOut, Trash2, UserRound } from 'lucide-react';
+import { AtSign, CloudOff, Loader2, LogOut, Trash2, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Badge, Input } from '@/components/ui/primitives';
 import { clearDeleteIntent, deleteAccount, DeleteAccountError, hasDeleteIntent, markDeleteIntent } from '@/cloud/account';
 import { refreshProfile, signInWithGoogle, signOut, useSession } from '@/cloud/session';
+import { GoogleSignInButton } from '@/features/auth/GoogleSignInButton';
 import { UsernameClaim } from '@/features/auth/UsernameClaim';
 import { useOnline } from '@/hooks/useOnline';
 import { useUI } from '@/store/ui';
@@ -52,9 +53,7 @@ export function AccountSection() {
     return (
       <Section id="account" title="Account" description="You’re playing as a guest. Everything is stored only on this device.">
         <Row label="Sign in with Google" hint="Opens your own account journal with a username and profile. This guest journal stays on this device, untouched.">
-          <Button variant="primary" onClick={() => void startSignIn()} disabled={!online || busy} data-testid="account-sign-in">
-            {busy ? <Loader2 className="animate-spin" /> : <LogIn />} Continue with Google
-          </Button>
+          <GoogleSignInButton onClick={() => void startSignIn()} disabled={!online || busy} busy={busy} testId="account-sign-in" />
         </Row>
         {!online && <p className="flex items-center gap-2 text-xs text-fg-muted"><CloudOff className="size-3.5" aria-hidden /> You’re offline. Sign-in needs a connection.</p>}
       </Section>
