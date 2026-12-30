@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { expect, test, type Page } from '@playwright/test';
+import { reloadAfterSessionChange } from './support';
 
 /** Phase 4 — profiles and privacy, against the LOCAL Supabase stack (playwright.accounts.config.ts). */
 const API = 'http://127.0.0.1:54321';
@@ -27,7 +28,7 @@ async function account(name: string, username: string): Promise<{ id: string; se
 async function signedInApp(page: Page, session: Session) {
   await page.goto('/');
   await page.evaluate((s) => localStorage.setItem('ascend.auth', JSON.stringify(s)), session);
-  await page.reload();
+  await reloadAfterSessionChange(page);
   try {
     await expect(page.getByLabel('Your name')).toBeVisible({ timeout: 20_000 });
   } catch (e) {

@@ -1,5 +1,6 @@
 import { createClient, type Session } from '@supabase/supabase-js';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { reloadAfterSessionChange } from './support';
 
 /**
  * Phase 3 — cloud sync between two devices (two browser contexts = two separate IndexedDBs),
@@ -44,7 +45,7 @@ async function device(browser: Browser, acct: { email: string; password: string 
   await page.goto('/');
   const session = await freshSession(acct.email, acct.password);
   await page.evaluate((s) => localStorage.setItem('ascend.auth', JSON.stringify(s)), session);
-  await page.reload();
+  await reloadAfterSessionChange(page);
   if (first) {
     await page.getByTestId('claim-skip').click();
     await page.getByLabel('Your name').fill('Device A');
@@ -317,7 +318,7 @@ test('a guest journal can be imported into a new account, synced, and undone', a
 
   // Sign in: the account is empty, so the app offers to bring the guest journal over.
   await page.evaluate((s) => localStorage.setItem('ascend.auth', JSON.stringify(s)), await freshSession(acct.email, acct.password));
-  await page.reload();
+  await reloadAfterSessionChange(page);
   const dialog = page.getByRole('dialog', { name: 'Bring your guest progress?' });
   await expect(dialog).toBeVisible({ timeout: 20_000 });
   await expect(dialog).toContainText('Quests');
@@ -362,7 +363,7 @@ test('a new device that signs in before the other device has synced picks the jo
   const a = await actx.newPage();
   await a.goto('/');
   await a.evaluate((s) => localStorage.setItem('ascend.auth', JSON.stringify(s)), await freshSession(acct.email, acct.password));
-  await a.reload();
+  await reloadAfterSessionChange(a);
   await a.getByTestId('claim-skip').click();
   await actx.setOffline(true);
   await a.getByLabel('Your name').fill('Device A');
@@ -374,7 +375,7 @@ test('a new device that signs in before the other device has synced picks the jo
   const b = await (await browser.newContext()).newPage();
   await b.goto('/');
   await b.evaluate((s) => localStorage.setItem('ascend.auth', JSON.stringify(s)), await freshSession(acct.email, acct.password));
-  await b.reload();
+  await reloadAfterSessionChange(b);
   await expect(b.getByTestId('claim-skip').or(b.getByTestId('restore-hint'))).toBeVisible({ timeout: 20_000 });
   if (await b.getByTestId('claim-skip').isVisible()) await b.getByTestId('claim-skip').click();
   await expect(b.getByTestId('restore-hint')).toBeVisible();
