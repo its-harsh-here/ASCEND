@@ -354,3 +354,34 @@ async function axe(p: Page, label: string) {
   const { violations } = await new AxeBuilder({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations.map((v) => `${label} [${v.id}] ${v.nodes[0]?.target.join(' ')} ${v.nodes[0]?.failureSummary?.split('\n')[1] ?? ''}`)).toEqual([]);
 }
+
+test('a new device that signs in before the other device has synced picks the journal up on its own (#18)', async ({ browser }) => {
+  const acct = await newAccount();
+  // Device A sets up the journal while offline, so nothing reaches the server yet.
+  const actx = await browser.newContext();
+  const a = await actx.newPage();
+  await a.goto('/');
+  await a.evaluate((s) => localStorage.setItem('ascend.auth', JSON.stringify(s)), await freshSession(acct.email, acct.password));
+  await a.reload();
+  await a.getByTestId('claim-skip').click();
+  await actx.setOffline(true);
+  await a.getByLabel('Your name').fill('Device A');
+  for (let i = 0; i < 4; i++) await a.getByTestId('onboarding-next').click();
+  await a.getByTestId('onboarding-empty').click();
+  await expect(a.locator('main#main')).toBeVisible();
+
+  // Device B signs in: the account looks empty, so it shows onboarding — with the hint.
+  const b = await (await browser.newContext()).newPage();
+  await b.goto('/');
+  await b.evaluate((s) => localStorage.setItem('ascend.auth', JSON.stringify(s)), await freshSession(acct.email, acct.password));
+  await b.reload();
+  await expect(b.getByTestId('claim-skip').or(b.getByTestId('restore-hint'))).toBeVisible({ timeout: 20_000 });
+  if (await b.getByTestId('claim-skip').isVisible()) await b.getByTestId('claim-skip').click();
+  await expect(b.getByTestId('restore-hint')).toBeVisible();
+  await axe(b, 'restore-hint');
+
+  // A comes back online and syncs; B switches to the real journal without anyone touching it.
+  await actx.setOffline(false);
+  await expect(b.locator('main#main')).toBeVisible({ timeout: 30_000 });
+  await expect(b.locator('aside')).toContainText('Device A');
+});
