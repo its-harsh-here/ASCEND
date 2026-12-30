@@ -5,6 +5,7 @@ import {
   DEFAULT_SETTINGS,
   focusSessionSchema,
   milestoneSchema,
+  questCompletionEventSchema,
   questlineSchema,
   questSchema,
   recurrenceSchema,
@@ -16,7 +17,6 @@ import {
   timeBlockSchema,
   xpEventSchema,
 } from '@/domain/types';
-import { z } from 'zod';
 
 /** Keep in step with private.synced_tables in supabase/migrations/*_sync.sql. `activity` is device-local. */
 export const SYNCED_TABLES = [
@@ -26,12 +26,7 @@ export const SYNCED_TABLES = [
 export type SyncedTable = (typeof SYNCED_TABLES)[number];
 export const isSyncedTable = (t: string): t is SyncedTable => (SYNCED_TABLES as readonly string[]).includes(t);
 
-export const questCompletionEventSchema = z.object({
-  eventId: z.string(),
-  questId: z.string(),
-  kind: z.enum(['complete', 'reopen']),
-  occurredAt: z.string(),
-});
+export { questCompletionEventSchema } from '@/domain/types';
 
 const SCHEMAS: Record<SyncedTable, ZodType> = {
   settings: settingsSchema,
