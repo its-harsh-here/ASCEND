@@ -6,6 +6,7 @@ import { AVATARS, Avatar } from '@/components/game/Avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/primitives';
 import { useSession } from '@/cloud/session';
+import { RestoreHint } from '@/features/sync/RestoreHint';
 import { setDemoMode } from '@/db/schema';
 import type { Settings } from '@/domain/types';
 import { WEEKDAY_SHORT } from '@/lib/dates';
@@ -87,6 +88,8 @@ export default function Onboarding() {
               : 'Turn real goals into campaigns, quests and visible progress. Everything stays on this device — no account required.'}
           </p>
         </div>
+
+        {account && <RestoreHint />}
 
         <div className="mb-5 flex items-center justify-center gap-2" role="img" aria-label={`Step ${step + 1} of ${steps.length}`}>
           {steps.map((s, i) => (

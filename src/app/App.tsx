@@ -9,7 +9,7 @@ import { takeAuthError } from '@/cloud/callback';
 import { initSession, takeSignedOutNotice, useSession } from '@/cloud/session';
 import { gateChoiceMade, rememberGuestChoice } from '@/features/auth/gateChoice';
 import { db, isDemoMode, isSyncedDb } from '@/db/schema';
-import { useSyncStatus } from '@/sync/runtime';
+import { syncNow, useSyncStatus } from '@/sync/runtime';
 import { DEFAULT_SETTINGS } from '@/domain/types';
 import { useSettings, useToday } from '@/hooks/data';
 import { nowIso } from '@/lib/utils';
@@ -272,6 +272,14 @@ function useAccountsBoot(onboarded: boolean | undefined) {
     const t = setTimeout(() => setPullWaitOver(true), 8000);
     return () => clearTimeout(t);
   }, [enabled, onboarded, pullWaitOver, syncPhase]);
+
+  // #18: an account journal that is still empty may just be waiting for the account's other device to
+  // sync. Re-check every 10 s (instead of the usual 60 s) until it's onboarded, here or by a pull.
+  useEffect(() => {
+    if (!enabled || onboarded !== false || status !== 'signed-in' || !isSyncedDb()) return;
+    const t = setInterval(() => void syncNow(), 10_000);
+    return () => clearInterval(t);
+  }, [enabled, onboarded, status]);
 
   useEffect(() => {
     if (!enabled) return;
