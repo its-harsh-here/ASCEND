@@ -167,7 +167,7 @@ select status, start_time from cron.job_run_details order by start_time desc lim
 
 ## 6. Keep-alive (owner-approved)
 
-Free projects pause after 7 days without activity. A weekly workflow calls a read-only `health()` RPC with the public anon key. If the project is paused anyway, resume it from the Supabase dashboard. The app keeps working offline from IndexedDB in the meantime.
+Free projects pause after 7 days without activity. `.github/workflows/keepalive.yml` calls the read-only `public.health()` function every Monday at 04:41 UTC. It uses the public anon key from the `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` variables (§1), so nothing secret is needed. Until the database migrations are applied (§3), the call fails with a clear message. If the project is paused anyway, resume it from the Supabase dashboard; the app keeps working offline from IndexedDB in the meantime.
 
 ## 7. Local development and testing
 
