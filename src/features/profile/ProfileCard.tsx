@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarDays, Flag, Info } from 'lucide-react';
+import { BadgeCheck, CalendarDays, Flag, Info, ShieldCheck } from 'lucide-react';
 import { Avatar } from '@/components/game/Avatar';
 import { Icon } from '@/components/ui/icon';
 import { Badge, Panel, Tooltip } from '@/components/ui/primitives';
@@ -28,7 +28,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 /** A profile as its viewer may see it (the server already removed everything else). */
-export function ProfileCard({ profile }: { profile: Pick<PublicProfile, 'username' | 'display_name' | 'avatar_id' | 'bio' | 'country' | 'joined' | 'showcase' | 'stats' | 'stats_verified'> }) {
+export function ProfileCard({ profile }: { profile: Pick<PublicProfile, 'username' | 'display_name' | 'avatar_id' | 'bio' | 'country' | 'joined' | 'showcase' | 'stats' | 'stats_verified' | 'self_reported'> }) {
   const s = profile.stats;
   const stats: { label: string; value: string }[] = [];
   if (s.xp !== undefined) {
@@ -59,8 +59,12 @@ export function ProfileCard({ profile }: { profile: Pick<PublicProfile, 'usernam
         <section className="mt-6" aria-labelledby="profile-stats-h">
           <h2 id="profile-stats-h" className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
             Stats
-            {!profile.stats_verified && (
-              <Tooltip content="From this player's synced journal. Verified stats arrive with leaderboards.">
+            {profile.stats_verified ? (
+              <Tooltip content={`XP, level, quests and focus are counted by the server, with daily limits.${profile.self_reported?.includes('achievements') ? ' The achievement count is self-reported.' : ''}`}>
+                <span className="inline-flex items-center gap-1 text-xs font-normal text-fg-muted" data-testid="stats-verified"><ShieldCheck className="size-3.5 text-emerald" aria-hidden /> verified</span>
+              </Tooltip>
+            ) : (
+              <Tooltip content="From this player's synced journal.">
                 <span className="inline-flex items-center gap-1 text-xs font-normal text-fg-muted" data-testid="stats-self-reported"><Info className="size-3.5" aria-hidden /> self-reported</span>
               </Tooltip>
             )}

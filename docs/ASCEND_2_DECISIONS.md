@@ -371,3 +371,23 @@ Built behind `VITE_ENABLE_ACCOUNTS` in three PRs: #42 (database), #43 (Settings 
 - pgTAP 131/131, including a 30-test visibility matrix.
 - Profile e2e 2/2: privacy round trip with what a second player receives; editing with live preview; visitor views under private and public settings, axe-clean.
 - The default and accounts suites stay green.
+
+## Phase 5 results — verified XP and leaderboards (2026-12-30)
+
+Built behind `VITE_ENABLE_ACCOUNTS` in three PRs: #47 (verified XP), #48 (rankings) and this one (screens and verified profile stats).
+
+- **Crediting happens in triggers on the synced records, not in `sync_push` itself.** Completion events and focus sessions already sync, so a trigger on `synced_records` applies DATABASE §5.3 in the same transaction. The sync engine stays generic (ADR-017).
+  - The checklist's `credit_completion` / `revoke_completion` became `private.credit_quest`, `private.credit_focus` and `private.revoke_source`.
+  - The migrations are `*_verified_xp.sql`, `*_leaderboards.sql` and `*_verified_profile_stats.sql`, not `0004_leaderboards.sql`.
+- **No week or month "close" jobs.** Scores are already kept per `period_start`, so a period closes simply by the date moving on. Its rows stay intact until the 12-month purge. The daily snapshot gives rank change. The friend-graph part of the snapshot waits for Phase 6.
+- **The page size limit is 100,** not the planned 50. It is clamped, never rejected.
+- **Performance:** the first implementation was correct but slow (p95 0.7–2 s at 100k players). The queries were rewritten as index range scans, and p95 is now 2–25 ms, which meets the spike's ~20 ms target. Re-run with `supabase/bench/leaderboard.sql`.
+- **Profiles now show verified stats.** XP and level, quests and focus come from the ledger totals. The achievement count is still self-reported and labelled so, because P4-02's verifiable achievements are not yet re-derived on the server.
+- **Offline:** the last board seen for each tab is cached locally (`cloudCache`, never synced) and shown with an "Offline" label.
+- **Honest limits** (SECURITY §3) are in the "How ranking works" sheet: tasks are self-reported, so verification bounds and explains rather than proves.
+
+**Verification:**
+- pgTAP 209/209 (verified XP 38, leaderboards 35, verified profile stats 5).
+- A 20-way concurrency test credits exactly once; the chaos test converges 50/50 with the triggers.
+- Leaderboard e2e covers the counted and rejected completions, opt-in and opt-out, order, the explainer and the offline view, axe-clean.
+- Benchmark: as above.

@@ -115,8 +115,10 @@ export interface PublicProfile {
   joined: string;
   showcase: string[];
   stats: Partial<Record<'xp' | 'quests' | 'focus' | 'achievements', number>>;
-  /** false until Phase 5: stats come from the owner's synced journal. */
+  /** Phase 5: xp (and level), quests and focus are the server's verified totals. */
   stats_verified: boolean;
+  /** Stats still claimed by the client (the achievement count), when shown. */
+  self_reported?: ('achievements')[];
   is_own: boolean;
   settings?: ProfileSettings;
 }

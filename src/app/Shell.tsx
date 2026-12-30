@@ -18,6 +18,7 @@ import { updateSettings } from '@/services/core';
 import { ACHIEVEMENTS } from '@/domain/achievements';
 import { SyncIndicator } from '@/features/sync/SyncIndicator';
 import { useSession } from '@/cloud/session';
+import { accountsAvailable } from '@/cloud/config';
 import { useUI } from '@/store/ui';
 import { NAV, NAV_GROUP_LABEL, type NavItem } from './nav';
 
@@ -56,7 +57,7 @@ function NavLinkItem({ item, collapsed, onNavigate }: { item: NavItem; collapsed
 }
 
 function NavGroups({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
-  const groups = (['play', 'plan', 'grow', 'system'] as const).map((g) => ({ g, items: NAV.filter((n) => n.group === g) }));
+  const groups = (['play', 'plan', 'grow', 'system'] as const).map((g) => ({ g, items: NAV.filter((n) => n.group === g && (!n.accountsOnly || accountsAvailable())) }));
   return (
     <nav aria-label="Main" className="flex flex-col gap-4">
       {groups.map(({ g, items }) => (

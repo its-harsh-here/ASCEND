@@ -40,7 +40,7 @@ select is(pg_temp.push1(pg_temp.mut('10000000-0000-0000-0000-000000000001', 'que
   'applied', 'replayed mutation returns the stored result');
 select is(pg_temp.rec('quests', 'q1') ->> 'title', 'Learn SQL', 'replayed mutation did not apply twice');
 reset role;
-select is((select count(*)::int from private.sync_mutations), 1, 'one idempotency record');
+select is((select count(*)::int from private.sync_mutations where user_id = '00000000-0000-0000-0000-0000000000a1'), 1, 'one idempotency record');
 
 -- ── isolation ──
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000b2');

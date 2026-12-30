@@ -137,16 +137,18 @@
 
 ## P5 — Verified XP and leaderboards
 
-- [ ] **P5-01** Create the shared fixture `supabase/tests/fixtures/xp_rules.json`, asserted by Vitest against `DEFAULT_SETTINGS.difficultyXp` and by pgTAP against `private.xp_rules`.
-- [ ] **P5-02** Migration `0004_leaderboards.sql`: `verified_xp_ledger` (unique `(user_id, source_kind, source_id)`), `leaderboard_scores` plus `lb_rank_idx`, `leaderboard_snapshots`, `audit_events`, `profiles.flagged`.
-- [ ] **P5-03** `private.credit_completion(user, quest_id, event)` implements DATABASE §5.3 rules 1–6 and upserts the week/month/all score rows (`reached_at` on positive deltas). `private.revoke_completion` mirrors it. Both are called from `sync_push`.
-- [ ] **P5-04** RPCs `get_leaderboard(kind, metric, period_start, cursor, limit≤50)`, `get_rank_around_me(...)`, `get_friends_leaderboard(...)` (P6). They filter by opt-in, not flagged, not blocked, and return only public fields.
-- [ ] **P5-05** pg_cron jobs: `00:05 UTC` daily snapshot (top 500 + friend graph); Monday `00:10 UTC` week close; first of the month `00:15 UTC` month close; weekly purge (tombstones > 90 d, `sync_mutations` > 30 d, notifications > 60 d, audit > 180 d).
-- [ ] **P5-06** Anomaly flag job (daily): cap hit on ≥ 5 of the last 7 days, or z-score > 4 → `flagged = true` + an audit event.
-- [ ] **P5-07** UI `src/features/leaderboard/*` per UI/UX §3.1. Cache the last response per tab in `cloudCache` for offline viewing.
-- [ ] **P5-08** "How ranking works" sheet, with copy from SECURITY §3.
-- [ ] **P5-09** ✔ tests: the pgTAP suites listed in IMPLEMENTATION P5; the 20-parallel concurrency test; `EXPLAIN ANALYZE` numbers recorded in the PR versus targets.
-- [ ] **P5 Exit:** integrity suites green; performance targets met (or a documented decision); axe clean.
+- [x] **P5-01** Create the shared fixture `supabase/tests/fixtures/xp_rules.json`, asserted by Vitest against `DEFAULT_SETTINGS.difficultyXp` and by pgTAP against `private.xp_rules`.
+- [x] **P5-02** Migration `0004_leaderboards.sql`: `verified_xp_ledger` (unique `(user_id, source_kind, source_id)`), `leaderboard_scores` plus `lb_rank_idx`, `leaderboard_snapshots`, `audit_events`, `profiles.flagged`.
+- [x] **P5-03** `private.credit_completion(user, quest_id, event)` implements DATABASE §5.3 rules 1–6 and upserts the week/month/all score rows (`reached_at` on positive deltas). `private.revoke_completion` mirrors it. Both are called from `sync_push`.
+- [x] **P5-04** RPCs `get_leaderboard(kind, metric, period_start, cursor, limit≤50)`, `get_rank_around_me(...)`, `get_friends_leaderboard(...)` (P6). They filter by opt-in, not flagged, not blocked, and return only public fields.
+- [x] **P5-05** pg_cron jobs: `00:05 UTC` daily snapshot (top 500 + friend graph); Monday `00:10 UTC` week close; first of the month `00:15 UTC` month close; weekly purge (tombstones > 90 d, `sync_mutations` > 30 d, notifications > 60 d, audit > 180 d).
+- [x] **P5-06** Anomaly flag job (daily): cap hit on ≥ 5 of the last 7 days, or z-score > 4 → `flagged = true` + an audit event.
+- [x] **P5-07** UI `src/features/leaderboard/*` per UI/UX §3.1. Cache the last response per tab in `cloudCache` for offline viewing.
+- [x] **P5-08** "How ranking works" sheet, with copy from SECURITY §3.
+- [x] **P5-09** ✔ tests: the pgTAP suites listed in IMPLEMENTATION P5; the 20-parallel concurrency test; `EXPLAIN ANALYZE` numbers recorded in the PR versus targets.
+- [x] **P5 Exit:** integrity suites green; performance targets met (or a documented decision); axe clean.
+
+> Done 2026-12-30 behind `VITE_ENABLE_ACCOUNTS` (#47, #48 and the leaderboard-UI PR). `get_friends_leaderboard` and the friend-graph snapshot wait for P6. See *Phase 5 results* in ASCEND_2_DECISIONS.md for how the build differs from the plan.
 
 ## P6 — Friends and social
 

@@ -20,6 +20,11 @@ insert into public.synced_records (user_id, tbl, id, data, server_seq, deleted_a
   ('00000000-0000-0000-0000-0000000000d1', 'xpEvents', 'x2', '{"id":"x2","amount":20}', 0, null),
   ('00000000-0000-0000-0000-0000000000d1', 'xpEvents', 'x3', '{"id":"x3","amount":999,"revoked":true}', 0, null);
 
+-- Verified totals (Phase 5c: profile stats come from these, not from the journal rows above).
+insert into public.leaderboard_scores (period_kind, period_start, user_id, xp, quests, focus_minutes)
+values ('all', '1970-01-01', '00000000-0000-0000-0000-0000000000d1', 70, 2, 25)
+on conflict (period_kind, period_start, user_id) do update set xp = 70, quests = 2, focus_minutes = 25;
+
 create function pg_temp.act_as(uid uuid) returns void language sql as $$
   select set_config('role', 'authenticated', true), set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
 $$;
@@ -35,9 +40,9 @@ select ok(not has_table_privilege('authenticated', 'public.profiles', 'update'),
 -- ── defaults: private ──
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000d1');
 select is((public.get_profile('owner_one') ->> 'is_own')::boolean, true, 'owner sees their own private profile');
-select is(public.get_profile('owner_one') -> 'stats', '{"xp":70,"quests":2,"focus":25,"achievements":1}'::jsonb, 'owner sees all stats, from the synced journal (deleted, revoked and breaks excluded)');
+select is(public.get_profile('owner_one') -> 'stats', '{"xp":70,"quests":2,"focus":25,"achievements":1}'::jsonb, 'owner sees all stats: verified totals, plus the synced achievement count');
 select is(public.get_profile('owner_one') -> 'settings' ->> 'profile_visibility', 'private', 'profiles start private');
-select is((public.get_profile('owner_one') ->> 'stats_verified')::boolean, false, 'stats are labelled self-reported');
+select is((public.get_profile('owner_one') ->> 'stats_verified')::boolean, true, 'stats are labelled verified');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000d2');
 select is(public.get_profile('owner_one'), null, 'a private profile is invisible to others');
 select is(public.get_profile('no_such_user'), null, 'unknown usernames look the same as private ones (no enumeration)');
