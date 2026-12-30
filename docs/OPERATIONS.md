@@ -149,10 +149,20 @@ bash scripts/backup-drill.sh
 
 ### Housekeeping
 
-`private.sync_purge()` deletes idempotency records older than 30 days and tombstones older than 90 days. A device that was offline for more than 90 days would then miss deletions; it re-downloads after signing in again. Scheduling it arrives with the Phase 8 keep-alive. Until then, run it monthly from the SQL editor:
+A `pg_cron` job, `ascend-sync-purge`, runs daily at 03:23 UTC. It's created by migration `20261230090000_housekeeping.sql`, so there's nothing to set up. It deletes:
+
+- idempotency records older than 30 days
+- tombstones older than 90 days (a device offline longer than that re-downloads after signing in)
+- rate-limit samples older than a day
+
+To check it in the SQL editor:
 
 ```sql
-select private.sync_purge();
+select jobname, schedule, active from cron.job;
+```
+
+```sql
+select status, start_time from cron.job_run_details order by start_time desc limit 5;
 ```
 
 ## 6. Keep-alive (owner-approved)
