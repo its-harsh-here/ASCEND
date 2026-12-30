@@ -1,0 +1,7 @@
+{
+  "_comment": "Verified XP per quest difficulty. Must equal DEFAULT_SETTINGS.difficultyXp (src/domain/types.ts) and private.xp_rules (supabase/migrations/*_verified_xp.sql); src/domain/xpRules.test.ts checks all three.",
+  "difficulty": { "trivial": 10, "easy": 25, "medium": 50, "hard": 100, "boss": 250, "legendary": 500 },
+  "caps": { "daily_quest_xp": 1500, "daily_boss": 3, "weekly_legendary": 1, "daily_focus_minutes": 480 },
+  "min_quest_age_minutes": 10,
+  "max_offline_age_days": 7
+}
