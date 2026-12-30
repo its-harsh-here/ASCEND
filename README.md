@@ -215,13 +215,13 @@ Measured, not estimated:
 
 ## Known limitations
 
-- No sync between devices. Use JSON backups to move your data.
+- No sync between devices yet: cloud sync is built but switched off until accounts launch ([roadmap](docs/ROADMAP.md)). Use JSON backups to move your data.
 - Background notifications are not reliable on every platform, so reminders are mainly in-app.
 - Goals outside the 21-template catalog get a transparent, editable scaffold rather than a tailored plan.
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately ([SECURITY.md](SECURITY.md)). Changes are tracked in [CHANGELOG.md](CHANGELOG.md).
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately ([SECURITY.md](SECURITY.md)). Changes are tracked in [CHANGELOG.md](CHANGELOG.md), and planned work in the [roadmap](docs/ROADMAP.md).
 
 ## License
 
