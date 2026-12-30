@@ -23,6 +23,7 @@ export default defineConfig({
   use: { baseURL: origin, trace: 'off', viewport: { width: 1440, height: 900 } },
   projects: [
     { name: 'auth', testMatch: 'auth.spec.ts', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'profile', testMatch: 'profile.spec.ts', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'sync', testMatch: 'sync.spec.ts', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     {
       name: 'guest-journeys',
