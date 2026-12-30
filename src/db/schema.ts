@@ -148,6 +148,7 @@ export const TABLE_NAMES = [
   'reviews',
   'activity',
   'settings',
+  'questCompletionEvents',
 ] as const;
 export type TableName = (typeof TABLE_NAMES)[number];
 

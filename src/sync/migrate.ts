@@ -10,8 +10,8 @@ import { nowIso } from '@/lib/utils';
  */
 export const GUEST_DB = 'ascend';
 const UNDO_DAYS = 30;
-const IMPORT_TABLES = [...TABLE_NAMES.filter((t) => t !== 'activity'), 'questCompletionEvents'] as const;
-type ImportTable = TableName | 'questCompletionEvents';
+const IMPORT_TABLES = TABLE_NAMES.filter((t) => t !== 'activity');
+type ImportTable = TableName;
 
 export type ImportDecision = { kind: 'imported'; at: string; snapshot: string } | { kind: 'declined'; at: string };
 

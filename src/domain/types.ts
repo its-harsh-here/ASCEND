@@ -232,6 +232,15 @@ export const reviewSchema = z.object({
 });
 export type Review = z.infer<typeof reviewSchema>;
 
+/** Append-only quest completion history (Phase 3): synced, backed up, and the input for verified XP (Phase 5). */
+export const questCompletionEventSchema = z.object({
+  eventId: z.string(),
+  questId: z.string(),
+  kind: z.enum(['complete', 'reopen']),
+  occurredAt: z.string(),
+});
+export type QuestCompletionEventRecord = z.infer<typeof questCompletionEventSchema>;
+
 export const activitySchema = z.object({
   id: z.string(),
   type: z.string(),

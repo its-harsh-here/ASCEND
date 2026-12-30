@@ -6,6 +6,7 @@ import {
   campaignSchema,
   focusSessionSchema,
   milestoneSchema,
+  questCompletionEventSchema,
   questSchema,
   questlineSchema,
   recurrenceSchema,
@@ -42,6 +43,7 @@ const TABLE_SCHEMAS: Record<TableName, z.ZodTypeAny> = {
   reviews: reviewSchema,
   activity: activitySchema,
   settings: settingsSchema,
+  questCompletionEvents: questCompletionEventSchema,
 };
 
 export interface BackupFile {
@@ -121,6 +123,10 @@ export function validateBackup(raw: unknown): ValidationResult {
   const subtasks = (data.subtasks as { questId: string }[]).filter((s) => questIds.has(s.questId));
   if (subtasks.length !== data.subtasks!.length) dangling += data.subtasks!.length - subtasks.length;
   data.subtasks = subtasks;
+  // Completion events for quests that aren't in the backup would be history without a quest.
+  const events = (data.questCompletionEvents as { questId: string }[]).filter((e) => questIds.has(e.questId));
+  if (events.length !== data.questCompletionEvents!.length) dangling += data.questCompletionEvents!.length - events.length;
+  data.questCompletionEvents = events;
   if (dangling) warnings.push(`${dangling} dangling reference${dangling > 1 ? 's were' : ' was'} repaired.`);
 
   return {
