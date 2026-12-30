@@ -208,7 +208,7 @@ This can't run in CI or this sandbox: it needs real Google consent from a person
 - **Preview tiles (P1-08):** the token blocks are now `:root, .theme-dark` and `:root.light, .theme-light`, so any element can render either theme.
 - **Light gold button:** the light `--gold-*` gradient is darker and uses white ink. `contrast.test.ts` checks the ink at the label band's edges.
 
-**Pre-paint script CSP hash (for P7):** `sha256-cXmjqsrKm41TNGVOOpiHqDcc0KyYt6wlOx2SBQycTUw=`. Recompute it if the script in `index.html` changes.
+**Pre-paint script CSP hash:** `sha256-cXmjqsrKm41TNGVOOpiHqDcc0KyYt6wlOx2SBQycTUw=`. Since #21 the build computes this hash itself (`build/csp.ts`) and writes the Content-Security-Policy `<meta>` tag, so it can't drift.
 
 **Accessibility bugs the new axe test found (all pre-existing, all fixed):**
 

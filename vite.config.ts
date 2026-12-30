@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
+import { cspPlugin } from './build/csp';
 
 // BASE_PATH lets the same build target GitHub Pages (/<repo>/) or Cloudflare Pages (/).
 const base = process.env.BASE_PATH ?? '/';
@@ -11,6 +12,7 @@ const base = process.env.BASE_PATH ?? '/';
 export default defineConfig({
   base,
   plugins: [
+    cspPlugin(process.env.VITE_SUPABASE_URL),
     react(),
     tailwindcss(),
     VitePWA({
