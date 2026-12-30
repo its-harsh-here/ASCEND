@@ -67,7 +67,7 @@ test('privacy settings: private by default, changes save, and other players see 
 
   // What another player actually receives: public fields and only the shared stat, never email or settings.
   const seen = (await viewer.anon.rpc('get_profile', { username: `priv_${run}`.slice(0, 20) })).data as Record<string, unknown>;
-  expect(seen).toMatchObject({ display_name: 'Privacy Owner', is_own: false, stats_verified: false, stats: { quests: 0 } });
+  expect(seen).toMatchObject({ display_name: 'Privacy Owner', is_own: false, stats_verified: true, stats: { quests: 0 } });
   expect(Object.keys(seen.stats as object)).toEqual(['quests']);
   expect(JSON.stringify(seen)).not.toMatch(/email|settings/i);
 });
@@ -116,7 +116,7 @@ test('profile pages: edit with live preview; others see only what privacy allows
   await vpage.goto(`/#/u/${handle}`);
   await expect(vpage.getByTestId('profile-notice')).toContainText('private or doesn’t exist');
 
-  // Owner goes public and shares one stat: the visitor sees exactly that, labelled self-reported.
+  // Owner goes public and shares one stat: the visitor sees exactly that, labelled verified (Phase 5).
   await owner.anon.rpc('update_profile', { patch: { profile_visibility: 'public', stat_visibility: ['quests'] } });
   await vpage.reload();
   await expect(vpage.getByTestId('profile-name')).toHaveText('Card Owner');
@@ -124,7 +124,7 @@ test('profile pages: edit with live preview; others see only what privacy allows
   await expect(vpage.getByTestId('profile-showcase')).toContainText('First Steps');
   await expect(vpage.getByTestId('profile-card')).toContainText('Quests completed');
   await expect(vpage.getByTestId('profile-card')).not.toContainText('Focus time');
-  await expect(vpage.getByTestId('stats-self-reported')).toBeVisible();
+  await expect(vpage.getByTestId('stats-verified')).toBeVisible();
   await expect(vpage.getByTestId('profile-edit')).toHaveCount(0);
   await axeClean(vpage, 'visitor-profile');
 });

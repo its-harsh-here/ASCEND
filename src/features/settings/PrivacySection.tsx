@@ -88,7 +88,7 @@ export function PrivacySection() {
       </Row>
       <fieldset className="space-y-3 border-b border-line pb-4" disabled={disabled || settings.profile_visibility !== 'public'}>
         <legend className="text-sm font-semibold">Stats on your public profile</legend>
-        <p className="text-xs text-fg-muted">Off by default. Until verified XP arrives, these come from your synced journal and are shown as self-reported.</p>
+        <p className="text-xs text-fg-muted">Off by default. XP, level, quests and focus are verified by the server. The achievement count is self-reported.</p>
         {STATS.map((s) => (
           <label key={s} className="flex items-center justify-between gap-4 text-sm">
             <span>{STAT_LABEL[s]}</span>
@@ -96,7 +96,7 @@ export function PrivacySection() {
           </label>
         ))}
       </fieldset>
-      <Row label="Show me on leaderboards" hint="Off by default. Only verified XP earned after you signed up counts.">
+      <Row label="Show me on leaderboards" hint="Off by default. Shows your username, emblem and verified score to signed-in players. New accounts appear after 24 hours.">
         <Switch checked={settings.leaderboard_opt_in} disabled={disabled} onCheckedChange={(on) => void save({ leaderboard_opt_in: on }, { leaderboard_opt_in: on })} data-testid="privacy-leaderboard" />
       </Row>
       <Row label="Let people find me by username" hint="Search arrives with friends; this sets your choice now.">

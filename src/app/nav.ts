@@ -1,5 +1,5 @@
 import {
-  Archive, BarChart3, CalendarDays, Flag, GanttChart, KanbanSquare, LayoutDashboard, NotebookPen, Settings, Sparkles, Sun, Timer, Trophy,
+  Archive, BarChart3, CalendarDays, Flag, GanttChart, KanbanSquare, LayoutDashboard, Medal, NotebookPen, Settings, Sparkles, Sun, Timer, Trophy,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -9,6 +9,8 @@ export interface NavItem {
   icon: LucideIcon;
   shortcut?: string;
   group: 'play' | 'plan' | 'grow' | 'system';
+  /** Shown only in builds with accounts (VITE_ENABLE_ACCOUNTS). */
+  accountsOnly?: boolean;
 }
 
 export const NAV: NavItem[] = [
@@ -23,6 +25,7 @@ export const NAV: NavItem[] = [
   { to: '/achievements', label: 'Achievements', icon: Trophy, shortcut: 'G H', group: 'grow' },
   { to: '/analytics', label: 'Analytics', icon: BarChart3, shortcut: 'G A', group: 'grow' },
   { to: '/reviews', label: 'Reviews', icon: NotebookPen, shortcut: 'G R', group: 'grow' },
+  { to: '/leaderboard', label: 'Leaderboard', icon: Medal, group: 'grow', accountsOnly: true },
   { to: '/archive', label: 'Quest Archive', icon: Archive, group: 'system' },
   { to: '/settings', label: 'Settings', icon: Settings, shortcut: 'G ,', group: 'system' },
 ];
