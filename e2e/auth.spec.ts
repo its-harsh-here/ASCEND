@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { createClient, type Session } from '@supabase/supabase-js';
 import { expect, test, type Page } from '@playwright/test';
+import { reloadAfterSessionChange } from './support';
 
 /**
  * Phase 2 — accounts, against the LOCAL Supabase stack (playwright.accounts.config.ts).
@@ -32,7 +33,7 @@ async function newUser(fullName: string): Promise<{ id: string; email: string; s
 /** Put a session where the app's supabase-js client reads it (storageKey 'ascend.auth'), then reload. */
 async function signInAs(page: Page, session: Session) {
   await page.evaluate((s) => localStorage.setItem('ascend.auth', JSON.stringify(s)), session);
-  await page.reload();
+  await reloadAfterSessionChange(page);
 }
 
 async function onboard(page: Page, name?: string) {
