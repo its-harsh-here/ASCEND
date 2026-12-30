@@ -40,18 +40,19 @@ jobs:
       - uses: supabase/setup-cli@v3
         if: steps.cfg.outputs.ready == 'true'
         with:
-          version: 2.122.1
+          version: 3.6.0
       - name: Install age
         if: steps.cfg.outputs.ready == 'true'
         run: sudo apt-get install -y age
       - name: Dump
         if: steps.cfg.outputs.ready == 'true'
         run: |
-          supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+          supabase link --project-ref "$PROJECT_REF"
           mkdir -p dump
-          supabase db dump --linked --password "$SUPABASE_DB_PASSWORD" --role-only -f dump/roles.sql
-          supabase db dump --linked --password "$SUPABASE_DB_PASSWORD" -f dump/schema.sql
-          supabase db dump --linked --password "$SUPABASE_DB_PASSWORD" --data-only --use-copy -f dump/data.sql
+          # CLI 3.x: db dump targets the LOCAL database unless --remote is given.
+          supabase db dump --remote --password "$SUPABASE_DB_PASSWORD" --role-only -f dump/roles.sql
+          supabase db dump --remote --password "$SUPABASE_DB_PASSWORD" -f dump/schema.sql
+          supabase db dump --remote --password "$SUPABASE_DB_PASSWORD" --data-only --use-copy -f dump/data.sql
       - name: Encrypt (plaintext never leaves the runner)
         if: steps.cfg.outputs.ready == 'true'
         run: |
