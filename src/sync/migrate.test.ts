@@ -1,7 +1,7 @@
 import Dexie from 'dexie';
 import { AscendDB } from '@/db/schema';
 import { createSyncCapture } from './middleware';
-import { canUndoImport, getImportDecision, importGuestJournal, previewGuestImport, undoGuestImport } from './migrate';
+import { canUndoImport, cleanupExpiredSnapshots, getImportDecision, importGuestJournal, previewGuestImport, undoGuestImport } from './migrate';
 
 const T = '2026-11-26T10:00:00.000Z';
 const quest = (id: string, title = id) => ({ id, title, createdAt: T, updatedAt: T });
@@ -87,5 +87,26 @@ describe('guest → account import', () => {
     expect(canUndoImport({ kind: 'imported', at, snapshot: 's' }, Date.parse('2026-11-30T00:00:00Z'))).toBe(true);
     expect(canUndoImport({ kind: 'imported', at, snapshot: 's' }, Date.parse('2026-12-02T00:00:00Z'))).toBe(false);
     expect(canUndoImport({ kind: 'declined', at })).toBe(false);
+  });
+
+  it('deletes safety copies once their 30-day undo window has passed, and keeps newer ones (#23)', async () => {
+    const day = 86_400_000;
+    const now = Date.parse('2026-12-30T00:00:00Z');
+    for (const age of [31, 30, 29, 1]) {
+      const d = new Dexie(`ascend-premerge-${now - age * day}`);
+      d.version(1).stores({ quests: 'id' });
+      await d.open();
+      d.close();
+    }
+    const unrelated = new Dexie('ascend-premerge-notatimestamp');
+    unrelated.version(1).stores({ x: 'id' });
+    await unrelated.open();
+    unrelated.close();
+
+    const deleted = await cleanupExpiredSnapshots(now);
+    expect(deleted.sort()).toEqual([`ascend-premerge-${now - 31 * day}`, `ascend-premerge-${now - 30 * day}`].sort());
+    const left = (await Dexie.getDatabaseNames()).filter((n) => n.startsWith('ascend-premerge-')).sort();
+    expect(left).toEqual([`ascend-premerge-${now - 29 * day}`, `ascend-premerge-${now - day}`, 'ascend-premerge-notatimestamp'].sort());
+    expect(await Dexie.exists('ascend')).toBe(true); // journals are never touched
   });
 });
