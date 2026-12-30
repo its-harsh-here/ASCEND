@@ -229,6 +229,7 @@ This can't run in CI or this sandbox: it needs real Google consent from a person
 - `contrast.test.ts`: 80/80, both themes × 6 accents.
 - axe (WCAG 2.0/2.1 A + AA, *all* impacts, not only serious/critical): **0 violations on 15 screens × 2 themes**. That is the 14 routes plus a campaign's detail page, with a full-page screenshot attached per screen.
 - Lighthouse 12.6.1 accessibility, desktop, demo data: **100 on all 7 sampled screens in both themes** (`/`, `/today`, `/campaigns`, `/calendar`, `/skills`, `/analytics`, `/settings`).
+  - **Correction (2026-12-30, #24):** that measurement opened Lighthouse in a different browser profile from the one holding the demo journal, so it most likely audited the onboarding screen rather than these routes. It has been redone properly in CI (`scripts/lighthouse-a11y.mjs`, which now fails if the audits don't see distinct, populated screens): 14 screens × 2 themes, all **100**. The re-measurement also found and fixed a skipped heading level on the archive page (98 → 100) and three WCAG 2.5.3 label-in-name issues (sidebar brand link, search button, onboarding emblems).
 - Unit tests: 158/158. e2e: 8/8 (4 existing journeys + 4 theme specs).
 
 ## Phase 2 results — auth and identity (2026-11-26)

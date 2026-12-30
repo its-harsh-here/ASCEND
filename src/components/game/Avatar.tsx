@@ -15,12 +15,13 @@ export const AVATARS: { id: string; name: string; icon: LucideIcon; hue: [string
   { id: 'sigil-lunar', name: 'Nightwatch', icon: Moon, hue: ['#a5b4fc', '#312e81'] },
 ];
 
-export function Avatar({ id, size = 56, className, glow = true }: { id: string; size?: number; className?: string; glow?: boolean }) {
+/** `decorative`: the avatar's name is already visible next to it (e.g. a labelled picker button), so hide the image from assistive tech instead of announcing the name twice. */
+export function Avatar({ id, size = 56, className, glow = true, decorative = false }: { id: string; size?: number; className?: string; glow?: boolean; decorative?: boolean }) {
   const a = AVATARS.find((x) => x.id === id) ?? AVATARS[0];
   const gid = useId().replace(/:/g, '');
   const Icon = a.icon;
   return (
-    <div className={cn('relative shrink-0', className)} style={{ width: size, height: size }} aria-label={`${a.name} avatar`} role="img">
+    <div className={cn('relative shrink-0', className)} style={{ width: size, height: size }} {...(decorative ? { 'aria-hidden': true } : { 'aria-label': `${a.name} avatar`, role: 'img' })}>
       {glow && <div className="absolute inset-0 rounded-full opacity-60 blur-xl" style={{ background: a.hue[0] }} />}
       <svg viewBox="0 0 100 100" className="relative size-full" aria-hidden>
         <defs>
