@@ -86,6 +86,17 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   a('ontime-25', 'Punctual', 'Complete 25 quests on or before their deadline.', 'rare', 'clock', 'onTimeCompletions', 25),
 ];
 
+/**
+ * P4-02: metrics the server can re-derive from verified data in Phase 5 (completion events, focus sessions,
+ * the verified XP ledger). Achievements on other metrics (campaigns, skills, rewards, reviews) rest on
+ * journal content the server can't check, so they'll stay "self-reported" on public profiles.
+ */
+export const VERIFIABLE_METRICS: ReadonlySet<keyof PlayerStats> = new Set<keyof PlayerStats>([
+  'questsCompleted', 'bossesDefeated', 'legendaryCompleted', 'recurringCompleted', 'totalXp', 'level',
+  'focusMinutes', 'focusSessions', 'longestStreak',
+]);
+export const isVerifiable = (a: Pick<AchievementDef, 'metric'>): boolean => VERIFIABLE_METRICS.has(a.metric);
+
 export const RARITY_LABEL: Record<Rarity, string> = {
   common: 'Common',
   rare: 'Rare',

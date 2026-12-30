@@ -126,12 +126,14 @@
 
 ## P4 — Profiles
 
-- [ ] **P4-01** Migration `0003_profiles.sql`: add the DATABASE §3.1 columns with defaults (private-by-default); `get_profile(username)` nulls fields not in `stat_visibility`; `update_profile(patch)` validates every key; `change_username` with a 30-day cooldown and a 30-day hold on the old name.
-- [ ] **P4-02** Mark `verifiable` on each `ACHIEVEMENTS` entry (`src/domain/achievements.ts`). Metrics derivable from the verified ledger: questsCompleted, bossesDefeated, legendaryCompleted, longestStreak, totalXp, level. Not derivable: rewardsRedeemed, reviewsWritten, focus-based (unless verified focus).
-- [ ] **P4-03** `src/features/profile/ProfilePage.tsx` (own and `#/u/:username`), `EditProfile.tsx` with a live preview, `ShowcasePicker.tsx` (verified unlocks only), and frames unlocked by verified milestones.
-- [ ] **P4-04** Settings → Privacy: profile visibility, discoverable, leaderboard opt-in, friend requests from, per-stat toggles, with a plain-language preview.
-- [ ] **P4-05** ✔ test: pgTAP visibility matrix; a Playwright cross-user view; a JSON-schema assertion that no profile RPC response contains `email`.
-- [ ] **P4 Exit:** the privacy matrix passes; axe clean on the profile pages.
+- [x] **P4-01** Migration `0003_profiles.sql`: add the DATABASE §3.1 columns with defaults (private-by-default); `get_profile(username)` nulls fields not in `stat_visibility`; `update_profile(patch)` validates every key; `change_username` with a 30-day cooldown and a 30-day hold on the old name.
+- [x] **P4-02** Mark `verifiable` on each `ACHIEVEMENTS` entry (`src/domain/achievements.ts`). Metrics derivable from the verified ledger: questsCompleted, bossesDefeated, legendaryCompleted, longestStreak, totalXp, level. Not derivable: rewardsRedeemed, reviewsWritten, focus-based (unless verified focus).
+- [x] **P4-03** `src/features/profile/ProfilePage.tsx` (own and `#/u/:username`), `EditProfile.tsx` with a live preview, `ShowcasePicker.tsx` (verified unlocks only), and frames unlocked by verified milestones.
+- [x] **P4-04** Settings → Privacy: profile visibility, discoverable, leaderboard opt-in, friend requests from, per-stat toggles, with a plain-language preview.
+- [x] **P4-05** ✔ test: pgTAP visibility matrix; a Playwright cross-user view; a JSON-schema assertion that no profile RPC response contains `email`.
+- [x] **P4 Exit:** the privacy matrix passes; axe clean on the profile pages.
+
+> Done 2026-12-30 behind `VITE_ENABLE_ACCOUNTS` (#42, #43 and the profile-pages PR). See *Phase 4 results* in ASCEND_2_DECISIONS.md.
 
 ## P5 — Verified XP and leaderboards
 
