@@ -193,3 +193,21 @@ SB_ANON_KEY="$SBX_ANON_KEY" SB_SERVICE_ROLE_KEY="$SBX_SERVICE_ROLE_KEY" npx play
 The local stack enables the email provider **only** as a test seam, so tests can create sessions without Google. CI runs the same steps in the `database` job of `.github/workflows/ci.yml`.
 
 To try the accounts UI by hand: `VITE_ENABLE_ACCOUNTS=true VITE_SUPABASE_URL=http://127.0.0.1:54321 VITE_SUPABASE_ANON_KEY=<local ANON_KEY> npm run dev`. Google sign-in won't work locally unless you configure a Google client in `supabase/config.toml`.
+
+## 7. Leaderboards (Phase 5)
+
+Scheduled jobs (pg_cron, UTC):
+| Job | Schedule | What it does |
+|---|---|---|
+| `ascend-lb-snapshot` | 00:05 daily | Records start-of-day ranks (top 500 per board) for the ▲/▼ rank change; purges snapshots and week/month scores older than 12 months |
+| `ascend-lb-flags` | 00:15 daily | Flags accounts at the daily XP cap on 5 of the last 7 days, or with yesterday's verified XP more than 4 standard deviations above their own 30-day history; purges audit events older than 180 days |
+| `ascend-lb-eligibility` | :17 hourly | Admits accounts that have crossed 24 hours old |
+
+**Flagged accounts** are hidden from public boards and see "Under automated review". Unflagging is manual. Check the reason first:
+
+```sql
+select created_at, kind, detail from public.audit_events where user_id = '<uuid>' order by created_at desc;
+update public.profiles set flagged = false where id = '<uuid>';   -- logged as an 'unflag' audit event
+```
+
+**Performance:** `supabase/bench/leaderboard.sql` seeds 100k players inside a rolled-back transaction and times every read path. On the local stack (2026-12-30), p95 was 2 ms for the top 50, 14 ms for a deep page, and 20–25 ms for around-me.
