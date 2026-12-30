@@ -29,6 +29,8 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - run: npm run e2e
+      - name: Lighthouse accessibility — every screen, both themes (≥ 98)
+        run: npm run a11y:lighthouse
 
   # Local Supabase (Postgres, Auth, API gateway, Edge Functions) in Docker:
   #  1. pgTAP: schema, RLS and RPC rules (supabase/tests)

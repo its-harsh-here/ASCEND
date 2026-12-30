@@ -109,8 +109,8 @@ export default function Onboarding() {
                   <p className="mt-6 mb-3 text-sm font-semibold text-fg-muted">Choose your emblem</p>
                   <div className="grid grid-cols-4 gap-3 sm:grid-cols-8">
                     {AVATARS.map((a) => (
-                      <button key={a.id} onClick={() => setAvatar(a.id)} aria-pressed={avatar === a.id} aria-label={a.name} className={cn('flex flex-col items-center gap-1 rounded-xl p-2 transition', avatar === a.id ? 'bg-surface-3 ring-1 ring-accent' : 'hover:bg-surface-2')}>
-                        <Avatar id={a.id} size={48} glow={avatar === a.id} />
+                      <button key={a.id} onClick={() => setAvatar(a.id)} aria-pressed={avatar === a.id} className={cn('flex flex-col items-center gap-1 rounded-xl p-2 transition', avatar === a.id ? 'bg-surface-3 ring-1 ring-accent' : 'hover:bg-surface-2')}>
+                        <Avatar id={a.id} size={48} glow={avatar === a.id} decorative />
                         <span className="text-[0.65rem] text-fg-muted">{a.name}</span>
                       </button>
                     ))}

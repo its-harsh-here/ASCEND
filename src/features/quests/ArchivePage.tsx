@@ -41,7 +41,7 @@ export default function ArchivePage() {
           {completed.length === 0 && <Panel><EmptyState icon={<CheckCircle2 />} title="No completed quests yet" description="Your legend starts with the first quest." /></Panel>}
           {Object.entries(byMonth).map(([month, list]) => (
             <Panel key={month} className="mb-3 p-3">
-              <h3 className="px-2 pt-1 pb-2 font-display text-sm font-semibold">{month ? formatDateKey(`${month}-01`, 'MMMM yyyy') : 'Unknown'} <span className="ml-1 font-num text-xs text-fg-dim">{list.length}</span></h3>
+              <h2 className="px-2 pt-1 pb-2 font-display text-sm font-semibold">{month ? formatDateKey(`${month}-01`, 'MMMM yyyy') : 'Unknown'} <span className="ml-1 font-num text-xs text-fg-dim">{list.length}</span></h2>
               <QuestList quests={list} today={today} compact />
             </Panel>
           ))}

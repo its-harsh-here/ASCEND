@@ -72,8 +72,9 @@ function NavGroups({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?:
 }
 
 function Brand({ collapsed }: { collapsed: boolean }) {
+  // WCAG 2.5.3: when the name is visible, the accessible name must contain it (voice users say what they see).
   return (
-    <Link to="/" className="flex items-center gap-2.5 px-2" aria-label="Ascend home">
+    <Link to="/" className="flex items-center gap-2.5 px-2" aria-label={collapsed ? 'Ascend home' : 'Ascend Productivity RPG, home'}>
       <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-8 drop-shadow-[0_0_12px_color-mix(in_oklab,var(--c-gold)_35%,transparent)]" />
       {!collapsed && (
         <div className="leading-none">
@@ -345,7 +346,7 @@ export function Topbar() {
         </div>
         <div className="ml-auto flex items-center gap-1.5">
           <SyncIndicator />
-          <button onClick={() => setPalette(true)} className="hidden h-9 shrink-0 items-center gap-2 rounded-[10px] border border-line bg-surface px-3 text-sm whitespace-nowrap text-fg-dim transition-colors hover:border-line-strong hover:text-fg-muted sm:flex" aria-label="Open command palette">
+          <button onClick={() => setPalette(true)} className="hidden h-9 shrink-0 items-center gap-2 rounded-[10px] border border-line bg-surface px-3 text-sm whitespace-nowrap text-fg-dim transition-colors hover:border-line-strong hover:text-fg-muted sm:flex" aria-label={`Search or command… ${isMac ? '⌘' : 'Ctrl'} K`}>
             <Search className="size-4" />
             <span className="hidden 2xl:inline">Search or command…</span>
             <Kbd className="whitespace-nowrap">{isMac ? '⌘' : 'Ctrl'} K</Kbd>

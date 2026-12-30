@@ -38,6 +38,7 @@
     "lint": "eslint .",
     "lint:colors": "node scripts/check-color-literals.mjs",
     "check:dist": "node scripts/check-dist-secrets.mjs",
+    "a11y:lighthouse": "node scripts/lighthouse-a11y.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test --trace off"
@@ -103,6 +104,7 @@
     "fake-indexeddb": "^6.2.8",
     "globals": "^17.14.0",
     "jsdom": "^26.1.0",
+    "lighthouse": "12.6.1",
     "tailwindcss": "4.1",
     "typescript": "5.9",
     "typescript-eslint": "^8.74.0",
